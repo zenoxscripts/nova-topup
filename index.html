@@ -56,17 +56,65 @@ async function submitAuth(){
 }
 async function activateUser(user){currentUser=user;$('authPage').classList.add('hide');$('storeApp').classList.remove('hide');$('storeNav').classList.remove('hide');$('headerUser').textContent="Hi, "+(user.user_metadata?.full_name||user.email?.split('@')[0]||"Player");await loadStoreData()}
 async function loadStoreData(){
- try{
-  const [pr,ord,rev,profile]=await Promise.all([
-   supabaseClient.from('products').select('id,name,product_type,description,price_inr,active').eq('active',true).order('created_at'),
-   supabaseClient.from('orders').select('id,order_number,product_name,amount_inr,weplay_user_id,contact_phone,order_status,payment_status,created_at,user_id').order('created_at',{ascending:false}),
-   supabaseClient.from('reviews').select('id,display_name,rating,review_text,approved,created_at,user_id').order('created_at',{ascending:false}),
-   supabaseClient.from('profiles').select('full_name,role').eq('id',currentUser.id).maybeSingle()
-  ]);
-  if(pr.error)throw pr.error;if(ord.error)throw ord.error;if(rev.error)throw rev.error;if(profile.error)throw profile.error;
-  products=(pr.data||[]).map(p=>({...p,type:p.product_type,price:p.price_inr,desc:p.description}));orders=ord.data||[];reviews=rev.data||[];isAdmin=profile.data?.role==='admin';
-  $('adminNavBtn').classList.toggle('hide',!isAdmin);render();renderReviews();renderMyOrders();if(isAdmin&&!$('admin').classList.contains('hide'))renderAdmin();
- }catch(e){toast("Could not load store data: "+e.message)}
+  const pr = await supabaseClient
+    .from('products')
+    .select('id,name,product_type,description,price_inr,active')
+    .eq('active', true);
+
+  if(pr.error){
+    toast("Products error: " + pr.error.message);
+    return;
+  }
+
+  products = (pr.data || []).map(p => ({
+    ...p,
+    type: p.product_type,
+    price: p.price_inr,
+    desc: p.description
+  }));
+
+  render();
+
+  try {
+    const {data,error} = await supabaseClient
+      .from('orders')
+      .select('id,order_number,product_name,amount_inr,weplay_user_id,contact_phone,order_status,payment_status,created_at,user_id')
+      .order('created_at',{ascending:false});
+    if(error) throw error;
+    orders = data || [];
+  } catch(e) {
+    orders = [];
+    console.error("Orders error:", e.message);
+  }
+
+  try {
+    const {data,error} = await supabaseClient
+      .from('reviews')
+      .select('id,display_name,rating,review_text,approved,created_at,user_id')
+      .order('created_at',{ascending:false});
+    if(error) throw error;
+    reviews = data || [];
+  } catch(e) {
+    reviews = [];
+    console.error("Reviews error:", e.message);
+  }
+
+  try {
+    const {data,error} = await supabaseClient
+      .from('profiles')
+      .select('full_name,role')
+      .eq('id',currentUser.id)
+      .maybeSingle();
+    if(error) throw error;
+    isAdmin = data?.role === 'admin';
+  } catch(e) {
+    isAdmin = false;
+    console.error("Profile error:", e.message);
+  }
+
+  $('adminNavBtn').classList.toggle('hide',!isAdmin);
+  renderReviews();
+  renderMyOrders();
 }
 async function logout(){const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message)}
 supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session?.user){if(!currentUser||currentUser.id!==session.user.id)activateUser(session.user)}else{currentUser=null;isAdmin=false;$('authPage').classList.remove('hide');$('storeApp').classList.add('hide');$('storeNav').classList.add('hide');$('adminNavBtn').classList.add('hide');$('headerUser').textContent='';hideAdmin()}},0)});
