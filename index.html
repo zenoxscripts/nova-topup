@@ -236,6 +236,19 @@ async function placeOrder(){
 }
 
 function backToCheckout(){
+ function submitDemoPayment(){
+ const reference = $('paymentReference').value.trim();
+
+ if(reference.length < 4){
+  toast('Enter a demo reference (at least 4 characters).');
+  return;
+ }
+
+ $('demoPaymentStatus').textContent =
+  'Payment Status: Pending — Demo reference submitted.';
+
+ toast('Demo reference submitted successfully.');
+}
  $('paymentPage').classList.add('hide');
  $('checkout').classList.remove('hide');
  $('checkout').scrollIntoView({behavior:'smooth'});
