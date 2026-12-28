@@ -123,9 +123,47 @@ function filter(type,el){document.querySelectorAll('#packages .tab').forEach(x=>
 function checkout(id){selected=products.find(p=>p.id===id);if(!selected)return;$('chosen').textContent=selected.name+' · '+money(selected.price);$('checkout').classList.remove('hide');$('checkout').scrollIntoView({behavior:'smooth'})}
 function closeCheckout(){$('checkout').classList.add('hide')}
 async function placeOrder(){
- if(!currentUser){toast('Please log in first.');return}const uid=$('uid').value.trim(),phone=$('phone').value.trim(),btn=document.querySelector('#checkout button.btn');
- if(!selected||uid.length<3||!/^\d{10}$/.test(phone)){toast('Enter your WePlay ID and valid 10-digit phone number.');return}
- setBusy(btn,true,'Submitting…');try{const {data,error}=await supabaseClient.rpc('create_nova_order',{p_product_id:selected.id,p_weplay_user_id:uid,p_contact_phone:phone,p_player_name:$('player').value.trim()||null});if(error)throw error;closeCheckout();$('uid').value='';$('phone').value='';$('player').value='';toast('Order submitted: '+(data?.order_number||'success'));await loadStoreData();$('orders').scrollIntoView({behavior:'smooth'})}catch(e){toast(e.message||'Order could not be submitted.')}finally{setBusy(btn,false)}
+ if(!currentUser){
+  toast('Please log in first.');
+  return;
+ }
+
+ const uid=$('uid').value.trim();
+ const phone=$('phone').value.trim();
+ const btn=document.querySelector('#checkout button.btn');
+
+ if(!selected||uid.length<3||!/^\d{10}$/.test(phone)){
+  toast('Enter your WePlay ID and valid 10-digit phone number.');
+  return;
+ }
+
+ setBusy(btn,true,'Submitting…');
+
+ try{
+  const {data,error}=await supabaseClient.rpc('create_nova_order',{
+   p_product_id:selected.id,
+   p_weplay_user_id:uid,
+   p_contact_phone:phone,
+   p_player_name:$('player').value.trim()||null
+  });
+
+  if(error)throw error;
+
+  closeCheckout();
+  $('uid').value='';
+  $('phone').value='';
+  $('player').value='';
+
+  toast('Order created. Payment status: Pending.');
+
+  await loadStoreData();
+  $('orders').scrollIntoView({behavior:'smooth'});
+
+ }catch(e){
+  toast(e.message||'Order could not be submitted.');
+ }finally{
+  setBusy(btn,false);
+ }
 }
 function renderMyOrders(){const mine=orders.filter(o=>o.user_id===currentUser?.id);$('tracking').innerHTML=mine.length?mine.map(o=>`<div class="notice" style="margin-top:8px"><b>${escapeHTML(o.order_number)}</b> · ${escapeHTML(o.product_name)} · ${money(o.amount_inr)}<br>Order: <b>${escapeHTML(o.order_status)}</b> · Payment: <b>${escapeHTML(o.payment_status)}</b></div>`).join(''):'<div class="muted">Your orders will appear here after you place one.</div>';}
 function trackOrders(){renderMyOrders()}
