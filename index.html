@@ -182,7 +182,7 @@ async function placeOrder(){
  setBusy(btn,true,'Submitting…');
 
  try{
-  const {error}=await supabaseClient.rpc('create_nova_order',{
+  const {data:createdOrder,error}=await supabaseClient.rpc('create_nova_order',{
    p_product_id:selected.id,
    p_weplay_user_id:uid,
    p_contact_phone:phone,
@@ -190,6 +190,7 @@ async function placeOrder(){
   });
 
   if(error)throw error;
+  console.log('Created order:',createdOrder);
 
   const {data:order,error:lookupError}=await supabaseClient
    .from('orders')
