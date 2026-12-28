@@ -27,6 +27,46 @@
 <section class="section" id="packages"><div class="section-head"><div><div class="eyebrow">Choose your top-up</div><h2>Popular packages</h2><div class="muted">Choose your Gold or Red Packet package.</div></div><span class="pill">WEPLAY</span></div><div class="tabs"><button class="tab active" onclick="filter('all',this)">All packages</button><button class="tab" onclick="filter('gold',this)">Gold</button><button class="tab" onclick="filter('red',this)">Red Packets</button></div><div class="grid" id="products"></div></section>
 <section class="section" id="reviews"><div class="section-head"><div><div class="eyebrow">Player feedback</div><h2>Community reviews</h2><div class="muted">Approved customer reviews from NOVA community.</div></div><span class="pill">NOVA COMMUNITY</span></div><div class="grid" id="reviewList"><article class="review-card"><div class="stars">★★★★★</div><h3>Easy order flow</h3><p class="muted">The package selection is simple and clear.</p><small>— Demo customer</small></article><article class="review-card"><div class="stars">★★★★★</div><h3>Clean design</h3><p class="muted">Everything is easy to find on mobile.</p><small>— Demo customer</small></article><article class="review-card"><div class="stars">★★★★☆</div><h3>Good experience</h3><p class="muted">Would like to see more package choices.</p><small>— Demo customer</small></article></div><div class="panel review-form" style="margin-top:16px"><h3>Write a review</h3><div class="two"><div class="field"><label>Your display name</label><input id="reviewName" maxlength="32" placeholder="Display name"></div><div class="field"><label>Rating</label><select id="reviewRating"><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Good</option><option value="3">★★★☆☆ — Okay</option><option value="2">★★☆☆☆ — Poor</option><option value="1">★☆☆☆☆ — Bad</option></select></div></div><div class="field"><label>Your feedback</label><textarea id="reviewText" maxlength="300" placeholder="Share your experience..."></textarea></div><button class="btn" onclick="submitReview()">Submit review</button><p class="muted" style="font-size:12px">Reviews are submitted for admin approval before appearing publicly.</p></div></section>
 <section class="section two" id="how"><div class="panel"><div class="eyebrow">Simple process</div><h2>How it works</h2><p class="muted">1. Select a package. 2. Add your WePlay ID and contact details. 3. Submit your order request. 4. Admin reviews and updates its status.</p><div class="notice">This is a front-end prototype. No payment is collected and no coins or packets are delivered automatically.</div></div><div class="panel" id="orders"><div class="eyebrow">Track your request</div><h2>My orders</h2><p class="muted">Your orders are linked securely to your signed-in account.</p><button class="btn" onclick="trackOrders()">Refresh my orders</button><div id="tracking" class="muted" style="margin-top:12px"></div></div></section>
+ <section class="section hide" id="paymentPage">
+  <div class="panel">
+    <button class="ghost" onclick="backToCheckout()">← Back</button>
+
+    <div class="eyebrow" style="margin-top:18px">NOVA CHECKOUT</div>
+    <h2>Payment Page</h2>
+
+    <div class="notice" id="paymentSummary">
+      Order summary will appear here.
+    </div>
+
+    <h3>Payment Method</h3>
+
+    <div class="pay-option">
+      <span class="pay-icon">▦</span>
+      <div>
+        <b>UPI QR Payment</b>
+        <div class="muted">Demo payment option. No live payment is processed.</div>
+      </div>
+    </div>
+
+    <div class="pay-option">
+      <span class="pay-icon">🎁</span>
+      <div>
+        <b>Amazon Pay</b>
+        <div class="muted">Demo option only. Never enter gift-card PINs or codes.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Demo transaction reference (optional)</label>
+      <input id="paymentReference" maxlength="100"
+        placeholder="Demo reference only">
+    </div>
+
+    <div class="notice">
+      Prototype only. Payment is not collected or verified here.
+    </div>
+  </div>
+</section>
 <section class="section hide" id="checkout"><div class="panel"><button class="ghost" onclick="closeCheckout()">← Back</button><h2 style="margin-top:15px">Complete your order</h2><p class="muted" id="chosen"></p><div class="two"><div class="field"><label>WePlay User ID *</label><input id="uid" placeholder="Enter your WePlay ID"></div><div class="field"><label>Phone number *</label><input id="phone" placeholder="10-digit mobile number" inputmode="numeric"></div></div><div class="field"><label>Player name (optional)</label><input id="player" placeholder="Your in-game name"></div><div class="notice">Prototype checkout only. Do not enter passwords, OTPs or payment credentials.</div><h3>Payment methods</h3><div class="pay-option"><div class="pay-icon">▦</div><div><b>UPI QR payment</b><div class="muted" style="font-size:12px">Merchant QR will be displayed here after setup.</div></div></div><div class="pay-option"><div class="pay-icon">🎁</div><div><b>Amazon Pay e-Gift Card information</b><div class="muted" style="font-size:12px">Gift-card PINs/codes are not collected as payment.</div></div></div><button class="btn" style="margin-top:15px" onclick="placeOrder()">Submit order request</button></div></section>
 <section class="section hide" id="admin"><div class="section-head"><div><div class="eyebrow">Store management</div><h2>Admin dashboard</h2><div class="muted">Secure Supabase admin dashboard.</div></div><button class="ghost" onclick="hideAdmin()">Close</button></div><div class="two"><div class="panel"><h3>Order overview</h3><div id="stats" class="muted"></div></div><div class="panel"><h3>Add package</h3><div class="field"><label>Package name</label><input id="newName" placeholder="e.g. 500 Coins"></div><div class="two"><div class="field"><label>Price (₹)</label><input id="newPrice" type="number" min="1" placeholder="199"></div><div class="field"><label>Type</label><select id="newType"><option value="gold">Gold</option><option value="red">Red Packet</option></select></div></div><button class="btn" onclick="addProduct()">Add package</button></div></div><div class="panel" style="margin-top:15px;overflow:auto"><h3>Recent orders</h3><table class="table"><thead><tr><th>Order</th><th>Package</th><th>Customer</th><th>WePlay ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="orderRows"></tbody></table></div><div class="panel" style="margin-top:15px;overflow:auto"><h3>Review moderation</h3><table class="table"><thead><tr><th>Customer</th><th>Rating</th><th>Review</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminReviewRows"></tbody></table></div></section>
 </main><footer class="footer"><div class="wrap">© 2026 NOVA TOP-UP · Prototype store · Support: add your official contact details before launch.</div></footer><div class="toast" id="toast"></div>
