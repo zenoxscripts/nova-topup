@@ -65,6 +65,13 @@
     <div class="notice">
       Prototype only. Payment is not collected or verified here.
     </div>
+   <button class="btn" onclick="submitDemoPayment()">
+  Submit Demo Reference
+</button>
+
+<div class="notice" id="demoPaymentStatus">
+  Payment Status: Pending
+</div>
   </div>
 </section>
 <section class="section hide" id="checkout"><div class="panel"><button class="ghost" onclick="closeCheckout()">← Back</button><h2 style="margin-top:15px">Complete your order</h2><p class="muted" id="chosen"></p><div class="two"><div class="field"><label>WePlay User ID *</label><input id="uid" placeholder="Enter your WePlay ID"></div><div class="field"><label>Phone number *</label><input id="phone" placeholder="10-digit mobile number" inputmode="numeric"></div></div><div class="field"><label>Player name (optional)</label><input id="player" placeholder="Your in-game name"></div><div class="notice">Prototype checkout only. Do not enter passwords, OTPs or payment credentials.</div><h3>Payment methods</h3><div class="pay-option"><div class="pay-icon">▦</div><div><b>UPI QR payment</b><div class="muted" style="font-size:12px">Merchant QR will be displayed here after setup.</div></div></div><div class="pay-option"><div class="pay-icon">🎁</div><div><b>Amazon Pay e-Gift Card information</b><div class="muted" style="font-size:12px">Gift-card PINs/codes are not collected as payment.</div></div></div><button class="btn" style="margin-top:15px" onclick="placeOrder()">Submit order request</button></div></section>
